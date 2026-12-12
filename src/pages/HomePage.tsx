@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Camera, MapPin, MessageCircle, Sparkles } from 'lucide-react';
-import { fetchCampaigns, fetchServices } from '../lib/api';
-import type { Campaign, Service } from '../types';
+import { fetchServices } from '../lib/api';
+import type { Service } from '../types';
 
 export default function HomePage() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [popularServices, setPopularServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([fetchCampaigns(), fetchServices()]).then(([c, s]) => {
-      setCampaigns(c);
+    fetchServices().then((s) => {
       setPopularServices(s.filter((item) => item.is_popular));
       setLoading(false);
     });
@@ -48,34 +46,6 @@ export default function HomePage() {
           Hemen Randevu Al
         </Link>
       </header>
-
-      {/* Kampanyalar */}
-      <section>
-        <div className="flex items-center justify-between mb-3 px-1">
-          <h2 className="text-base font-bold text-stone-800">Güncel Kampanyalar</h2>
-          <span className="text-xs text-pink-500 font-medium">Fırsatlar</span>
-        </div>
-        {loading ? (
-          <div className="h-28 rounded-2xl bg-pink-50 animate-pulse" />
-        ) : (
-          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-            {campaigns.map((camp) => (
-              <div
-                key={camp.id}
-                className="min-w-[260px] bg-white border border-pink-100 rounded-2xl p-4 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <span className="inline-block text-[11px] font-bold bg-pink-100 text-pink-600 px-2.5 py-0.5 rounded-full mb-2">
-                    {camp.discount_text}
-                  </span>
-                  <h3 className="font-semibold text-stone-800 text-sm">{camp.title}</h3>
-                  <p className="text-xs text-stone-500 mt-1 line-clamp-2">{camp.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       {/* Popüler Hizmetler */}
       <section>
