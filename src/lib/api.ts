@@ -76,15 +76,92 @@ export async function fetchGallery(): Promise<GalleryItem[]> {
   return data?.items?.length ? data.items : DEMO_GALLERY;
 }
 
+export interface WorkingHour {
+  day_of_week: number;
+  is_open: number;
+  open_time: string;
+  close_time: string;
+}
+
+const LOCAL_HOURS_KEY = 'lumina_demo_hours';
+
+const DEFAULT_HOURS: WorkingHour[] = [
+  { day_of_week: 1, is_open: 1, open_time: '09:30', close_time: '19:30' },
+  { day_of_week: 2, is_open: 1, open_time: '09:30', close_time: '19:30' },
+  { day_of_week: 3, is_open: 1, open_time: '09:30', close_time: '19:30' },
+  { day_of_week: 4, is_open: 1, open_time: '09:30', close_time: '19:30' },
+  { day_of_week: 5, is_open: 1, open_time: '09:30', close_time: '19:30' },
+  { day_of_week: 6, is_open: 1, open_time: '10:00', close_time: '19:00' },
+  { day_of_week: 0, is_open: 0, open_time: '10:00', close_time: '18:00' },
+];
+
+export function getLocalWorkingHours(): WorkingHour[] {
+  try {
+    const saved = localStorage.getItem(LOCAL_HOURS_KEY);
+    if (saved) return JSON.parse(saved) as WorkingHour[];
+  } catch {
+    // ignore
+  }
+  return DEFAULT_HOURS;
+}
+
+export async function saveWorkingHour(item: WorkingHour): Promise<void> {
+  const list = getLocalWorkingHours().map((h) =>
+    h.day_of_week === item.day_of_week ? item : h
+  );
+  localStorage.setItem(LOCAL_HOURS_KEY, JSON.stringify(list));
+
+  await safeFetch('/api/admin/stats', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: 'working_hours',
+      dayOfWeek: item.day_of_week,
+      isOpen: Boolean(item.is_open),
+      openTime: item.open_time,
+      closeTime: item.close_time,
+    }),
+  });
+}
+
 export async function fetchAvailability(date: string, duration: number): Promise<{ slots: string[]; closed: boolean; reason?: string }> {
   const data = await safeFetch<{ slots: string[]; closed: boolean; reason?: string }>(
     `/api/availability?date=${encodeURIComponent(date)}&duration=${duration}`
   );
   if (data) return data;
-  return {
-    closed: false,
-    slots: ['10:00', '11:00', '12:30', '14:00', '15:30', '17:00', '18:00'],
-  };
+
+  const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
+  const dayCfg = getLocalWorkingHours().find((h) => h.day_of_week === dayOfWeek);
+  if (!dayCfg || !dayCfg.is_open) {
+    return { closed: true, slots: [], reason: 'Bu gün çalışma saatleri dışında' };
+  }
+
+  const [oh, om] = dayCfg.open_time.split(':').map(Number);
+  const [ch, cm] = dayCfg.close_time.split(':').map(Number);
+  const openMins = oh * 60 + om;
+  const closeMins = ch * 60 + cm;
+
+  const bookedTimes = new Set(
+    getLocalAppointments()
+      .filter(
+        (a) =>
+          a.appointment_date === date &&
+          a.status !== 'cancelled' &&
+          a.status !== 'rejected'
+      )
+      .map((a) => a.start_time)
+  );
+
+  const slots: string[] = [];
+  for (let m = openMins; m + duration <= closeMins; m += 30) {
+    const h = Math.floor(m / 60).toString().padStart(2, '0');
+    const min = (m % 60).toString().padStart(2, '0');
+    const timeStr = `${h}:${min}`;
+    if (!bookedTimes.has(timeStr)) {
+      slots.push(timeStr);
+    }
+  }
+  return { closed: false, slots };
 }
 
 const LOCAL_APPTS_KEY = 'lumina_demo_appointments';
@@ -129,9 +206,20 @@ export async function createAppointment(payload: {
     // Yerel önizleme moduna düş
   }
 
+  const list = getLocalAppointments();
+  const conflict = list.some(
+    (a) =>
+      a.appointment_date === payload.date &&
+      a.start_time === payload.startTime &&
+      a.status !== 'cancelled' &&
+      a.status !== 'rejected'
+  );
+  if (conflict) {
+    return { ok: false, error: 'Seçilen saat dilimi dolu. Lütfen başka bir saat seçin.' };
+  }
+
   const srv = DEMO_SERVICES.find((s) => s.id === payload.serviceId) || DEMO_SERVICES[0];
   const pointsEarned = Math.floor(srv.price / 20);
-  const list = getLocalAppointments();
   const newAppt: Appointment = {
     id: Date.now(),
     full_name: payload.fullName,
