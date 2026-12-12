@@ -73,7 +73,7 @@ export default function BookingPage() {
       const msg = encodeURIComponent(
         `Yeni randevunuz var!\nMüşteri: ${fullName}\nTelefon: ${phone}\nHizmet: ${selectedService.name}\nTarih: ${date}\nSaat: ${selectedTime}`
       );
-      const url = `https://wa.me/905373554607?text=${msg}`;
+      const url = `https://wa.me/905442172365?text=${msg}`;
       setWaUrl(url);
       window.open(url, '_blank');
       setSuccessPoints(res.pointsEarned || 0);
@@ -97,7 +97,7 @@ export default function BookingPage() {
           rel="noreferrer"
           className="block w-full bg-emerald-500 text-white font-semibold py-3 rounded-2xl"
         >
-          WhatsApp ile Bildir (0537 355 46 07)
+          WhatsApp ile Bildir (0544 217 23 65)
         </a>
         <button
           onClick={() => setSuccessPoints(null)}
