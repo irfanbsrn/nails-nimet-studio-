@@ -1,0 +1,15 @@
+name = "nail-studio-pwa"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nail_studio_db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "GALLERY_BUCKET"
+bucket_name = "nail-studio-gallery"
+
+[vars]
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
