@@ -21,6 +21,7 @@ export default function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successPoints, setSuccessPoints] = useState<number | null>(null);
+  const [waUrl, setWaUrl] = useState<string>('');
 
   useEffect(() => {
     fetchServices().then((list) => {
@@ -69,6 +70,12 @@ export default function BookingPage() {
       setError(res.error || 'Bir hata oluştu.');
     } else {
       localStorage.setItem('lumina_phone', phone.trim());
+      const msg = encodeURIComponent(
+        `Yeni randevunuz var!\nMüşteri: ${fullName}\nTelefon: ${phone}\nHizmet: ${selectedService.name}\nTarih: ${date}\nSaat: ${selectedTime}`
+      );
+      const url = `https://wa.me/905373554607?text=${msg}`;
+      setWaUrl(url);
+      window.open(url, '_blank');
       setSuccessPoints(res.pointsEarned || 0);
     }
   }
@@ -84,6 +91,14 @@ export default function BookingPage() {
           {date} tarihinde saat {selectedTime} için talebin oluşturuldu. İşlem tamamlandığında{' '}
           <strong className="text-pink-600">+{successPoints} sadakat puanı</strong> kazanacaksın.
         </p>
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="block w-full bg-emerald-500 text-white font-semibold py-3 rounded-2xl"
+        >
+          WhatsApp ile Bildir (0537 355 46 07)
+        </a>
         <button
           onClick={() => setSuccessPoints(null)}
           className="w-full bg-pink-500 text-white font-semibold py-3 rounded-2xl"

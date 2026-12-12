@@ -84,7 +84,7 @@ export default function HomePage() {
         <h2 className="text-sm font-bold text-stone-800">Stüdyo İletişim</h2>
         <div className="grid grid-cols-2 gap-2.5">
           <a
-            href="https://wa.me/905551234567"
+            href="https://wa.me/905373554607"
             target="_blank"
             rel="noreferrer"
             className="flex items-center justify-center gap-2 bg-emerald-50 text-emerald-700 font-medium text-xs py-3 rounded-xl"

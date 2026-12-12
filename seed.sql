@@ -25,7 +25,7 @@ INSERT OR IGNORE INTO campaigns (id, title, description, discount_text, valid_un
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
 ('studio_name', 'Nails Nimet Studio'),
-('phone', '+90 555 123 45 67'),
-('whatsapp', '905551234567'),
+('phone', '+90 537 355 46 07'),
+('whatsapp', '905373554607'),
 ('instagram', '@nails.nimet'),
 ('address', 'Bağdat Caddesi No: 142/4, Kadıköy, İstanbul');
