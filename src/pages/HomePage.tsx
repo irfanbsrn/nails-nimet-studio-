@@ -92,7 +92,7 @@ export default function HomePage() {
             <MessageCircle className="w-4 h-4" /> WhatsApp
           </a>
           <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/nails.nimet/"
             target="_blank"
             rel="noreferrer"
             className="flex items-center justify-center gap-2 bg-pink-50 text-pink-600 font-medium text-xs py-3 rounded-xl"

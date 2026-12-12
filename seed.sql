@@ -27,5 +27,5 @@ INSERT OR IGNORE INTO settings (key, value) VALUES
 ('studio_name', 'Nails Nimet Studio'),
 ('phone', '+90 555 123 45 67'),
 ('whatsapp', '905551234567'),
-('instagram', '@luminanailstudio'),
+('instagram', '@nails.nimet'),
 ('address', 'Bağdat Caddesi No: 142/4, Kadıköy, İstanbul');
